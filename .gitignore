@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+database/crowd_monitor.db
+uploads/*
+static/processed/*
+reports/*
+!uploads/.gitkeep
+!static/processed/.gitkeep

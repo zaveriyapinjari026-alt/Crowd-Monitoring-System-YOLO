@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block heading %}Reports{% endblock %}
+{% block content %}
+<div class="panel"><div class="panel-title"><div><span class="eyebrow">PDF EXPORT</span><h3>Generate analysis reports</h3></div></div>
+<p class="muted mb-4">Download a PDF record for any completed image or video analysis.</p>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>File</th><th>Type</th><th>People</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.created_at }}</td><td>{{ r.filename }}</td><td>{{ r.analysis_type }}</td><td>{{ r.people_count }}</td><td><span class="status-pill {{ 'danger' if r.status=='ALERT' else 'success' }}">{{ r.status }}</span></td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('report', analysis_id=r.id) }}"><i class="bi bi-download"></i> PDF</a></td></tr>
+{% else %}<tr><td colspan="6" class="text-center py-5 muted">No report data available yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

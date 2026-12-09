@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block heading %}Live Monitoring{% endblock %}
+{% block content %}
+<div id="alertBanner" class="crowd-alert-banner d-none"><i class="bi bi-exclamation-triangle-fill"></i> CROWD ALERT — people count has crossed the threshold!</div>
+<div class="row g-4">
+<div class="col-lg-8"><div class="panel live-panel"><div class="live-head"><div><span class="eyebrow">LAPTOP WEBCAM</span><h3>Live crowd monitoring</h3></div><span class="live-indicator"><i></i> LIVE</span></div>
+<div class="camera-box"><img id="cameraFeed" alt="Camera feed will appear here"></div>
+<div class="camera-controls"><label>Threshold <input id="threshold" type="number" value="10" min="1" max="500"></label>
+<button id="startBtn" class="btn btn-primary"><i class="bi bi-broadcast"></i> Start Camera</button>
+<button id="stopBtn" class="btn btn-outline-secondary"><i class="bi bi-stop-circle"></i> Stop</button>
+<button id="muteBtn" class="btn btn-outline-dark"><i class="bi bi-volume-up-fill"></i> Alarm On</button></div>
+<div id="camError" class="text-danger mt-2 small"></div></div></div>
+<div class="col-lg-4">
+<div class="live-stats">
+<div><small>People</small><b id="mCount">0</b></div><div><small>Status</small><b id="mStatus">—</b></div>
+<div><small>Crowd level</small><b id="mLevel">—</b></div><div><small>FPS</small><b id="mFps">0</b></div>
+<div><small>Peak</small><b id="mPeak">0</b></div><div><small>Alerts logged</small><b id="mAlerts">0</b></div></div>
+<div class="panel mt-3"><span class="eyebrow">COUNT TREND</span><canvas id="spark" width="360" height="110" style="width:100%"></canvas>
+<small class="muted" id="mNote">Scene enhancement: off</small></div>
+<div class="panel mt-3"><span class="eyebrow">ALERT LOG</span><ul id="alertLog" class="small ps-3 mb-0"><li class="muted">No alerts yet</li></ul></div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script>
+const $=id=>document.getElementById(id);
+let poll=null,audio=null,muted=false,lastBeep=0,prevAlert=false,hist=[];
+function beep(){ if(muted||!audio) return; const o=audio.createOscillator(),g=audio.createGain();
+  o.type='square'; o.frequency.value=880; g.gain.value=0.15; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime+0.25); }
+function spark(th){ const c=$('spark'),x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height);
+  const max=Math.max(th+2,...hist,5), y=v=>c.height-8-(v/max)*(c.height-16);
+  x.strokeStyle='#ef4444'; x.setLineDash([5,4]); x.beginPath(); x.moveTo(0,y(th)); x.lineTo(c.width,y(th)); x.stroke(); x.setLineDash([]);
+  x.strokeStyle='#2563eb'; x.lineWidth=2; x.beginPath();
+  hist.forEach((v,i)=>{const px=i*(c.width/59); i?x.lineTo(px,y(v)):x.moveTo(px,y(v));}); x.stroke(); }
+async function update(){
+  const th=$('threshold').value, s=await (await fetch("{{ url_for('live_stats') }}?threshold="+th)).json();
+  $('mCount').textContent=s.count; $('mStatus').textContent=s.status; $('mLevel').textContent=s.level;
+  $('mFps').textContent=s.fps; $('mPeak').textContent=s.peak; $('mAlerts').textContent=s.alerts;
+  $('camError').textContent=s.error||''; $('mNote').textContent='Scene enhancement: '+(s.enhanced?'ON (dark scene)':'off');
+  $('mStatus').style.color=s.status==='ALERT'?'#dc2626':'#16a34a';
+  hist.push(s.count); if(hist.length>60) hist.shift(); spark(+th);
+  const a=s.status==='ALERT'; $('alertBanner').classList.toggle('d-none',!a);
+  if(a && Date.now()-lastBeep>1500){ beep(); lastBeep=Date.now(); }
+  if(a && !prevAlert){ const ul=$('alertLog'); if(ul.firstChild.classList&&ul.firstChild.classList.contains('muted')) ul.innerHTML='';
+    ul.insertAdjacentHTML('afterbegin','<li>'+new Date().toLocaleTimeString()+' — '+s.count+' people (threshold '+th+')</li>'); }
+  prevAlert=a; if(!s.running && s.error) clearInterval(poll);
+}
+$('startBtn').onclick=()=>{ audio=audio||new (window.AudioContext||window.webkitAudioContext)(); hist=[];
+  $('cameraFeed').src="{{ url_for('video_feed') }}?threshold="+$('threshold').value+"&t="+Date.now();
+  clearInterval(poll); poll=setInterval(update,700); };
+$('stopBtn').onclick=async()=>{ clearInterval(poll); await fetch("{{ url_for('stop_camera') }}"); $('cameraFeed').removeAttribute('src'); $('alertBanner').classList.add('d-none'); };
+$('muteBtn').onclick=()=>{ muted=!muted; $('muteBtn').innerHTML=muted?'<i class="bi bi-volume-mute-fill"></i> Alarm Off':'<i class="bi bi-volume-up-fill"></i> Alarm On'; };
+</script>{% endblock %}

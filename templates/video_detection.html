@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block heading %}Video Detection{% endblock %}
+{% block content %}
+<div class="row g-4">
+<div class="col-lg-5"><div class="panel"><span class="eyebrow">UPLOAD VIDEO</span><h3>Analyze a video</h3>
+<form method="POST" enctype="multipart/form-data">
+<label class="upload-box"><i class="bi bi-camera-reels"></i><strong>Choose a video</strong><span>Click to browse</span><input type="file" name="file" accept="video/*" required></label>
+<label class="form-label mt-3">Crowd threshold</label><input class="form-control form-control-lg" type="number" name="threshold" min="1" max="500" value="10">
+<button class="btn btn-primary w-100 mt-3"><i class="bi bi-play-circle"></i> Process Video</button></form></div></div>
+<div class="col-lg-7">{% if result %}<div class="panel">
+<div class="result-head"><div><span class="eyebrow">VIDEO RESULT</span><h3>Maximum: {{ result.count }} people</h3></div><span class="status-pill {{ 'danger' if result.status=='ALERT' else 'success' }}">{{ result.status }}</span></div>
+<video class="result-media" controls src="{{ result.video }}"></video>
+<div class="metrics-row"><div><small>Average</small><b>{{ result.average }}</b></div><div><small>Max</small><b>{{ result.count }}</b></div><div><small>Frames</small><b>{{ result.frames }}</b></div></div>
+</div>{% else %}<div class="empty-panel"><i class="bi bi-film"></i><h3>Your processed video will appear here</h3><p>Upload a video and start the analysis.</p></div>{% endif %}</div></div>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',e=>{
+  const b=e.target.querySelector('button');
+  if(b){ b.disabled=true; b.innerHTML='<span class="spinner-border spinner-border-sm"></span> Processing... please wait'; }
+}));
+</script>{% endblock %}

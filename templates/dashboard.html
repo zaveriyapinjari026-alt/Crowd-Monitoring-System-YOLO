@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block body_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="hero-card">
+ <div>
+  <span class="hero-kicker">REAL-TIME CROWD ANALYTICS</span>
+  <h2>Understand crowd levels<br><span>in seconds.</span></h2>
+  <div class="hero-actions">
+   <a class="btn btn-light" href="{{ url_for('image_detection') }}"><i class="bi bi-image"></i> Analyze Image</a>
+   <a class="btn btn-outline-light" href="{{ url_for('live_monitoring') }}"><i class="bi bi-broadcast"></i> Start Live</a>
+  </div>
+ </div>
+ <div class="hero-visual"><i class="bi bi-people-fill"></i><div class="scan-line"></div></div>
+</div>
+
+<div class="section-head"><div><span class="eyebrow">OVERVIEW</span><h3>System Statistics</h3></div></div>
+<div class="row g-3">
+{% for icon,label,key in [('activity','Total Analyses','total'),('exclamation-triangle','Total Alerts','alerts'),('check-circle','Normal Cases','normal'),('people','Average Crowd','average'),('bar-chart','Maximum Crowd','maximum')] %}
+<div class="col-md-6 col-xl">
+<div class="stat-card"><div class="stat-icon"><i class="bi bi-{{icon}}"></i></div><div><small>{{label}}</small><strong>{{ stats[key] }}</strong></div></div>
+</div>{% endfor %}
+</div>
+
+<div class="row g-4 mt-2">
+ <div class="col-lg-7">
+  <div class="panel analytics-panel">
+   <div class="panel-title">
+    <div><span class="eyebrow">ANALYSIS BREAKDOWN</span><h4>Detection source</h4></div>
+    <i class="bi bi-pie-chart"></i>
+   </div>
+   <div class="source-chart-wrap">
+    {% set total_sources = stats.sources.image + stats.sources.video + stats.sources.live %}
+    {% if total_sources > 0 %}
+      {% set image_pct = (stats.sources.image * 100 / total_sources) %}
+      {% set video_pct = (stats.sources.video * 100 / total_sources) %}
+      {% set image_end = image_pct %}
+      {% set video_end = image_pct + video_pct %}
+      <div class="source-pie" style="background: conic-gradient(#2563eb 0 {{ image_end }}%, #38bdf8 {{ image_end }}% {{ video_end }}%, #7c3aed {{ video_end }}% 100%);"></div>
+    {% else %}
+      <div class="source-pie source-pie-empty"></div>
+    {% endif %}
+    <div class="source-legend">
+      <div><span class="legend-dot image-dot"></span><div><b>Image Detection</b><small>{{ stats.sources.image }} analyses</small></div><strong>{{ ((stats.sources.image * 100 / total_sources) if total_sources else 0)|round(1) }}%</strong></div>
+      <div><span class="legend-dot video-dot"></span><div><b>Video Detection</b><small>{{ stats.sources.video }} analyses</small></div><strong>{{ ((stats.sources.video * 100 / total_sources) if total_sources else 0)|round(1) }}%</strong></div>
+      <div><span class="legend-dot live-dot"></span><div><b>Live Monitoring</b><small>{{ stats.sources.live }} analyses</small></div><strong>{{ ((stats.sources.live * 100 / total_sources) if total_sources else 0)|round(1) }}%</strong></div>
+    </div>
+   </div>
+   <p class="chart-note">Based on completed analyses saved in monitoring history.</p>
+  </div>
+ </div>
+ <div class="col-lg-5">
+  <div class="panel quick-panel">
+   <div class="panel-title"><div><span class="eyebrow">QUICK ACCESS</span><h4>Start an analysis</h4></div></div>
+   <div class="quick-grid">
+    <a href="{{ url_for('image_detection') }}"><i class="bi bi-image"></i><span>Image</span></a>
+    <a href="{{ url_for('video_detection') }}"><i class="bi bi-film"></i><span>Video</span></a>
+    <a href="{{ url_for('live_monitoring') }}"><i class="bi bi-webcam"></i><span>Webcam</span></a>
+    <a href="{{ url_for('history') }}"><i class="bi bi-clock-history"></i><span>History</span></a>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="row g-4 mt-1">
+ <div class="col-lg-7">
+  <div class="panel">
+   <div class="panel-title"><div><span class="eyebrow">RECENT ANALYTICS</span><h4>People-count trend</h4></div><i class="bi bi-graph-up"></i></div>
+   {% if stats.trend %}
+   <div class="trend-chart">
+    {% set peak = (stats.trend | map(attribute='peak') | max) or 1 %}
+    {% for item in stats.trend %}
+    <div class="trend-item">
+      <div class="trend-bar"><span style="height: {{ ((item.peak / peak) * 100)|round(0) }}%"></span></div>
+      <b>{{ item.peak }}</b>
+      <small>{{ item.day[5:] }}</small>
+    </div>
+    {% endfor %}
+   </div>
+   <p class="chart-note">Daily peak crowd count from saved analyses.</p>
+   {% else %}
+   <div class="mini-empty">Run an analysis to build the crowd trend.</div>
+   {% endif %}
+  </div>
+ </div>
+ <div class="col-lg-5">
+  <div class="panel">
+   <div class="panel-title"><div><span class="eyebrow">RECENT ALERTS</span><h4>Latest crowd alerts</h4></div><i class="bi bi-exclamation-triangle"></i></div>
+   {% if stats.recent_alerts %}
+   <div class="recent-list">
+    {% for r in stats.recent_alerts %}
+    <div class="recent-row"><div><b>{{ r.people_count }} people</b><small>{{ r.analysis_type }} · {{ r.created_at }}</small></div><span class="status-pill danger">{{ r.risk }}</span></div>
+    {% endfor %}
+   </div>
+   {% else %}<div class="mini-empty">No crowd alerts recorded yet.</div>{% endif %}
+  </div>
+ </div>
+</div>
+
+<div class="panel mt-4">
+ <div class="panel-title"><div><span class="eyebrow">MONITORING HISTORY</span><h4>Recent sessions</h4></div><a class="btn btn-sm btn-outline-primary" href="{{ url_for('history') }}">View full history</a></div>
+ <div class="table-responsive">
+  <table class="table align-middle mb-0"><thead><tr><th>Date</th><th>Source</th><th>People</th><th>Threshold</th><th>Risk</th><th>Status</th></tr></thead><tbody>
+  {% for r in stats.recent %}
+  <tr><td>{{ r.created_at }}</td><td>{{ r.analysis_type }}</td><td>{{ r.people_count }}</td><td>{{ r.threshold }}</td><td><span class="risk-badge risk-{{ r.risk|lower }}">{{ r.risk }}</span></td><td><span class="status-pill {{ 'danger' if r.status=='ALERT' else 'success' }}">{{ r.status }}</span></td></tr>
+  {% else %}<tr><td colspan="6" class="text-center py-4 muted">No analyses recorded yet.</td></tr>{% endfor %}
+  </tbody></table>
+ </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block heading %}Analysis History{% endblock %}
+{% block content %}
+<div class="panel">
+ <div class="panel-title">
+  <div><span class="eyebrow">MONITORING HISTORY</span><h3>Checked analysis history</h3>
+  <p class="muted mb-0">Review completed image, video and live-monitoring sessions saved by the system.</p></div>
+  <div class="d-flex align-items-center gap-2">
+   <span class="count-badge">{{ rows|length }} records</span>
+   <a class="btn btn-sm btn-outline-primary" href="{{ url_for('export_history', source=source, status=status, search=search) }}"><i class="bi bi-download"></i> CSV</a>
+  </div>
+ </div>
+
+ <form class="history-filters" method="GET">
+  <div><label>Source</label>
+   <select name="source" class="form-select">
+    <option value="all" {{ 'selected' if source=='all' else '' }}>All sources</option>
+    <option value="image" {{ 'selected' if source=='image' else '' }}>Image</option>
+    <option value="video" {{ 'selected' if source=='video' else '' }}>Video</option>
+    <option value="live" {{ 'selected' if source=='live' else '' }}>Live</option>
+   </select>
+  </div>
+  <div><label>Status</label>
+   <select name="status" class="form-select">
+    <option value="all" {{ 'selected' if status=='all' else '' }}>All statuses</option>
+    <option value="NORMAL" {{ 'selected' if status=='NORMAL' else '' }}>Normal</option>
+    <option value="ALERT" {{ 'selected' if status=='ALERT' else '' }}>Alert</option>
+   </select>
+  </div>
+  <div class="history-search"><label>Search file/session</label><input name="search" value="{{ search }}" class="form-control" placeholder="Search by filename"></div>
+  <button class="btn btn-primary filter-btn"><i class="bi bi-funnel"></i> Apply</button>
+  <a class="btn btn-outline-secondary filter-btn" href="{{ url_for('history') }}">Reset</a>
+ </form>
+
+ <div class="table-responsive">
+  <table class="table align-middle">
+   <thead><tr><th>Date</th><th>File / Session</th><th>Type</th><th>People</th><th>Threshold</th><th>Risk</th><th>Status</th></tr></thead>
+   <tbody>
+   {% for r in rows %}
+   <tr>
+    <td>{{ r.created_at }}</td>
+    <td class="fw-semibold">{{ r.filename }}</td>
+    <td><span class="source-chip"><i class="bi bi-{{ 'image' if r.analysis_type=='Image' else 'film' if r.analysis_type=='Video' else 'webcam' }}"></i>{{ r.analysis_type }}</span></td>
+    <td>{{ r.people_count }}</td><td>{{ r.threshold }}</td>
+    <td><span class="risk-badge risk-{{ r.risk|lower }}">{{ r.risk }}</span></td>
+    <td><span class="status-pill {{ 'danger' if r.status=='ALERT' else 'success' }}">{{ r.status }}</span></td>
+   </tr>
+   {% else %}
+   <tr><td colspan="7" class="text-center py-5 muted">No matching analyses yet. Run an image, video or live analysis first.</td></tr>
+   {% endfor %}
+   </tbody>
+  </table>
+ </div>
+</div>
+{% endblock %}

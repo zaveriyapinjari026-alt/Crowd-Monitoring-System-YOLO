@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block heading %}About Project{% endblock %}
+{% block content %}
+<div class="about-hero panel">
+ <span class="eyebrow">ABOUT THE SYSTEM</span>
+ <h2>Image and Video Based Crowd Monitoring System</h2>
+ <p class="about-lead">This project is designed to help users monitor the number of people in a scene and quickly identify when crowd size becomes high. It provides a simple web interface for analyzing images, videos and a laptop webcam, then presents the result in an easy-to-understand form.</p>
+</div>
+
+<div class="section-head about-section-head"><div><span class="eyebrow">WHAT THE PROJECT DOES</span><h3>Simple crowd monitoring for everyday use</h3></div></div>
+<div class="row g-4">
+ <div class="col-md-6 col-xl-4"><div class="feature-card"><div class="feature-icon"><i class="bi bi-image"></i></div><h4>Image Analysis</h4><p>Upload an image to identify people, view the detected count and see whether the selected crowd limit has been crossed.</p></div></div>
+ <div class="col-md-6 col-xl-4"><div class="feature-card"><div class="feature-icon"><i class="bi bi-film"></i></div><h4>Video Analysis</h4><p>Upload a recorded video to monitor people across its frames and receive a processed video with crowd information.</p></div></div>
+ <div class="col-md-6 col-xl-4"><div class="feature-card"><div class="feature-icon"><i class="bi bi-webcam"></i></div><h4>Live Monitoring</h4><p>Use a laptop webcam for live crowd observation, current people count and an alert when the chosen limit is reached.</p></div></div>
+ <div class="col-md-6 col-xl-4"><div class="feature-card"><div class="feature-icon"><i class="bi bi-exclamation-triangle"></i></div><h4>Crowd Alerts</h4><p>A configurable crowd limit helps the user notice when the detected number of people reaches or crosses the selected level.</p></div></div>
+ <div class="col-md-6 col-xl-4"><div class="feature-card"><div class="feature-icon"><i class="bi bi-clock-history"></i></div><h4>Monitoring History</h4><p>Completed analyses are saved so users can review earlier image, video and live-monitoring sessions later.</p></div></div>
+ <div class="col-md-6 col-xl-4"><div class="feature-card"><div class="feature-icon"><i class="bi bi-bar-chart"></i></div><h4>Dashboard & Reports</h4><p>The dashboard summarizes monitoring activity, crowd counts, alerts and detection sources, while reports can be generated from saved analyses.</p></div></div>
+</div>
+{% endblock %}

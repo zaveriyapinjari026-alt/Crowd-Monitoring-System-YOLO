@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block heading %}Image Detection{% endblock %}
+{% block content %}
+<div class="row g-4">
+<div class="col-lg-5"><div class="panel">
+<span class="eyebrow">UPLOAD IMAGE</span><h3>Detect people</h3>
+<form method="POST" enctype="multipart/form-data">
+<label class="upload-box"><i class="bi bi-cloud-arrow-up"></i><strong>Choose an image</strong><span>Click to browse</span><input type="file" name="file" accept="image/*" required></label>
+<label class="form-label mt-3">Crowd threshold <span class="muted">(alert at or above)</span></label>
+<input class="form-control form-control-lg" type="number" name="threshold" min="1" max="500" value="10">
+<button class="btn btn-primary w-100 mt-3"><i class="bi bi-search"></i> Analyze Image</button>
+</form></div></div>
+<div class="col-lg-7">
+{% if result %}<div class="panel result-panel"><div class="result-head"><div><span class="eyebrow">ANALYSIS RESULT</span><h3>{{ result.count }} people detected</h3></div><span class="status-pill {{ 'danger' if result.status=='ALERT' else 'success' }}">{{ result.status }}</span></div>
+<img class="result-media" src="{{ result.image }}"><div class="result-meta"><span>Threshold <b>{{ result.threshold }}</b></span><span>Detector <b>HOG + SVM</b></span></div></div>
+{% else %}<div class="empty-panel"><i class="bi bi-image"></i><h3>Your result will appear here</h3><p>Upload an image and run the detector.</p></div>{% endif %}
+</div></div>
+{% endblock %}
